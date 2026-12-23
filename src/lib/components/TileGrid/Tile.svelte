@@ -375,6 +375,10 @@
 		background: radial-gradient(circle at 15% 15%, var(--tl-border-hover) 0%, transparent 65%);
 		opacity: 0;
 		transition: opacity var(--spk-duration-slow) ease;
+		/* Keep the glow on a permanent compositor layer: otherwise Chrome promotes it only
+		   during the transition, and creating/dropping that layer re-rasterizes the tile and
+		   its neighbours - visible as shadow flicker on tiles with heavy background images. */
+		will-change: opacity;
 	}
 
 	.tile:hover::after {
