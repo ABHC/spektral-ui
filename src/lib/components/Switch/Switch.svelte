@@ -266,7 +266,6 @@
 
 	.switch-disabled {
 		opacity: var(--spk-opacity-disabled);
-		cursor: not-allowed;
 		pointer-events: none;
 	}
 

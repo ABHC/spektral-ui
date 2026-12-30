@@ -212,14 +212,12 @@
 	/* Whole group disabled */
 	.checkbox-disabled {
 		opacity: var(--spk-opacity-disabled);
-		cursor: not-allowed;
 		pointer-events: none;
 	}
 
 	/* Single item disabled (only when group is not disabled, to avoid double opacity) */
 	.checkbox-item-disabled {
 		opacity: var(--spk-opacity-disabled);
-		cursor: not-allowed;
 		pointer-events: none;
 	}
 
