@@ -50,6 +50,10 @@ export const buttonConfig = {
 			true: 'btn-active'
 		},
 
+		disabled: {
+			true: 'btn-disabled'
+		},
+
 		rounded: {
 			true: 'btn-rounded'
 		},

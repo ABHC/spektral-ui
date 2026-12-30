@@ -19,6 +19,7 @@
 		uppercase?: boolean;
 		animate?: Animate;
 		active?: boolean;
+		disabled?: boolean;
 		rounded?: boolean;
 		direction?: Direction;
 		aria_label?: string;
@@ -36,6 +37,7 @@
 		uppercase = false,
 		animate = undefined,
 		active = false,
+		disabled = false,
 		rounded = false,
 		direction = 'row',
 		aria_label = undefined,
@@ -56,6 +58,7 @@
 			animate,
 			uppercase,
 			active,
+			disabled: disabled ? true : undefined,
 			rounded,
 			direction
 		}).trim()
@@ -63,7 +66,15 @@
 </script>
 
 {#if href}
-	<a {href} class={classes} aria-label={aria_label} aria-current={active ? 'page' : undefined}>
+	<!-- <a> has no native disabled: dropping href makes it non-focusable and inert -->
+	<a
+		href={disabled ? undefined : href}
+		class={classes}
+		aria-label={aria_label}
+		aria-current={active ? 'page' : undefined}
+		aria-disabled={disabled ? 'true' : undefined}
+		role={disabled ? 'link' : undefined}
+	>
 		{@render children?.()}
 	</a>
 {:else}
@@ -71,6 +82,7 @@
 		class={classes}
 		aria-label={aria_label}
 		aria-current={active ? 'page' : undefined}
+		{disabled}
 		{onclick}
 	>
 		{@render children?.()}
@@ -683,6 +695,14 @@
 	}
 	.btn-animate-bottom:hover {
 		transform: translateY(4px);
+	}
+
+	/* Disabled -------------------------------------------------------- */
+
+	/* pointer-events: none neutralizes every :hover rule (colors, elevation, animate) at once */
+	.btn-disabled {
+		opacity: var(--spk-opacity-disabled);
+		pointer-events: none;
 	}
 
 	/* Uppercase --------------------------------------------------------- */
