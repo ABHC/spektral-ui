@@ -404,7 +404,13 @@
         the image leaving the card.
         image_position controls the CSS class (tile-preview-top-right, etc.).
         image_size passes --tile-preview-size to control the image dimension.
+        --tile-preview-inset is a fixed library value (not a prop): it keeps the
+        image off the tile edges without baking a margin into the asset.
     */
+
+	.tile-image-preview {
+		--tile-preview-inset: 0.75rem;
+	}
 
 	.tile-preview-img {
 		position: absolute;
@@ -431,29 +437,29 @@
 
 	/* Placement per anchor */
 	.tile-preview-top-right .tile-preview-img {
-		top: 0;
-		right: 0;
+		top: var(--tile-preview-inset);
+		right: var(--tile-preview-inset);
 	}
 
 	.tile-preview-top-left .tile-preview-img {
-		top: 0;
-		left: 0;
+		top: var(--tile-preview-inset);
+		left: var(--tile-preview-inset);
 	}
 
 	.tile-preview-top-center .tile-preview-img {
-		top: 0;
+		top: var(--tile-preview-inset);
 		left: 50%;
 		transform: translateX(-50%);
 	}
 
 	.tile-preview-right .tile-preview-img {
 		top: 50%;
-		right: 0;
+		right: var(--tile-preview-inset);
 		transform: translateY(-50%);
 	}
 	.tile-preview-left .tile-preview-img {
 		top: 50%;
-		left: 0;
+		left: var(--tile-preview-inset);
 		transform: translateY(-50%);
 	}
 
