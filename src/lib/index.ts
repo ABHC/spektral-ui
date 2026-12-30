@@ -103,7 +103,8 @@ export {
 	type TimelineSize,
 	type TimelineElevation,
 	type TimelineOrientation,
-	type TimelineConnectorStyle
+	type TimelineConnectorStyle,
+	type TimelineBranchLink
 } from './components/Timeline/timeline.config.js';
 
 // Utilities ------------------------------------------------------------------

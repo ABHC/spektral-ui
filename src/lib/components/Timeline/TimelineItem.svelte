@@ -1,7 +1,12 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { getContext } from 'svelte';
-	import { TIMELINE_KEY, type TimelineContext } from './timeline.config.js';
+	import {
+		TIMELINE_KEY,
+		TIMELINE_MAX_LANES,
+		type TimelineContext,
+		type TimelineBranchLink
+	} from './timeline.config.js';
 
 	// Props
 
@@ -11,16 +16,49 @@
 		meta?: string;
 		rounded?: boolean;
 		wide?: boolean;
+		branch?: boolean | number;
+		// Newest-first naming: end links a branch's top to the main line, start its bottom
+		start?: TimelineBranchLink;
+		end?: TimelineBranchLink;
 		children?: Snippet;
 	}
 
-	let { marker, title = '', meta = '', rounded = false, wide = false, children }: Props = $props();
+	let {
+		marker,
+		title = '',
+		meta = '',
+		rounded = false,
+		wide = false,
+		branch = false,
+		start = undefined,
+		end = undefined,
+		children
+	}: Props = $props();
+
+	// true = first branch lane, a number picks the rank; clamped to the grid's lanes
+	const lane = $derived(
+		branch === true
+			? 1
+			: branch === false
+				? 0
+				: Math.min(Math.max(Math.floor(branch), 0), TIMELINE_MAX_LANES - 1)
+	);
 
 	// Context
 
 	const ctx = getContext<TimelineContext>(TIMELINE_KEY);
 	// Stable index captured once at init - not reactive to re-renders.
-	const my_index = ctx.register();
+	const my_index = ctx.register({
+		get lane() {
+			return lane;
+		},
+		get start() {
+			return start;
+		},
+		get end() {
+			return end;
+		}
+	});
 
 	// Reverse lights the last N items. Since lit items are contiguous from
 	// the end, "my item is lit" already implies "next item is lit too" -
@@ -33,7 +71,12 @@
 	);
 </script>
 
-<div class="timeline-item" class:timeline-item-on={is_on}>
+<div
+	class="timeline-item"
+	class:timeline-item-on={is_on}
+	style="--tl-row: {my_index + 1 + ctx.row_offset}; --tl-col: {(my_index + ctx.row_offset) * 2 +
+		1}; --tl-lane: {lane * 2 + 1};"
+>
 	<div class="timeline-marker">
 		<div class="timeline-dot" class:timeline-dot-rounded={rounded} class:timeline-dot-wide={wide}>
 			{@render marker()}
@@ -248,6 +291,53 @@
 	/* Last item hides its trailing connector */
 	:global(.timeline) > .timeline-item:last-child .timeline-connector {
 		display: none;
+	}
+
+	/* Branched (grid) mode ------------------------------------------------ */
+
+	/* Timeline.svelte switches to a grid and draws every line itself; the
+       item dissolves so marker and content land in their own cells. */
+	:global(.timeline:has(> .timeline-branch-lines)) > .timeline-item {
+		display: contents;
+	}
+
+	:global(.timeline:has(> .timeline-branch-lines)) .timeline-connector {
+		display: none;
+	}
+
+	/* Padding (not grid gap) spaces the lanes, so lane centers stay grid lines */
+	:global(.timeline:has(> .timeline-branch-lines)) .timeline-marker {
+		position: relative;
+		z-index: 1;
+		padding: 0 0.5rem;
+	}
+
+	:global(.timeline-horizontal:has(> .timeline-branch-lines)) .timeline-marker {
+		padding: 0.5rem 0;
+	}
+
+	:global(.timeline-vertical:has(> .timeline-branch-lines)) .timeline-marker {
+		grid-row: var(--tl-row);
+		grid-column: var(--tl-lane) / span 2;
+	}
+
+	:global(.timeline-vertical:has(> .timeline-branch-lines)) .timeline-content {
+		grid-row: var(--tl-row);
+		grid-column: 9;
+		margin-left: var(--tl-item-gap);
+		padding-bottom: 0.5rem;
+	}
+
+	:global(.timeline-horizontal:has(> .timeline-branch-lines)) .timeline-marker {
+		/* Own marker column (auto), so its width is the marker's real width */
+		grid-column: var(--tl-col);
+		grid-row: var(--tl-lane) / span 2;
+	}
+
+	:global(.timeline-horizontal:has(> .timeline-branch-lines)) .timeline-content {
+		grid-column: var(--tl-col) / span 2;
+		grid-row: 9;
+		padding-right: 0.5rem;
 	}
 
 	/* Content ------------------------------------------------------------- */
